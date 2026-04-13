@@ -8,4 +8,8 @@ build/
 *.egg-info/
 uv.lock.bak
 
+.DS_Store
+
 repomix-output.xml
+*.pdf
+!assets/*.pdf

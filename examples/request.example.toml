@@ -1,0 +1,31 @@
+[applicant]
+full_name = "Example Person"
+primary_id_kind = "pasaporte"
+primary_id_number = "AB1234567"
+email = "sample.person@proton.me"
+
+[identifiers_used]
+ids = ["pasaporte AB1234567", "NIE X0000000-X"]
+emails = ["sample.person@proton.me"]
+phones = ["+34000000000"]
+
+[appointment]
+code = "ABC1234Z"
+tramite = "POLICIA-ASIGNACIÓN DE NIE"
+date = "01/01/2026"
+time = "09:30"
+office = "CNP COMISARÍA LOCAL DE EJEMPLO"
+address = "Calle de Ejemplo 1, 28001 Madrid"
+refs = [
+  "Justificante ABC1234Z",
+  "POLICIA-ASIGNACIÓN DE NIE",
+  "Cita 01/01/2026 09:30",
+]
+related_offices = [
+  "CNP COMISARÍA LOCAL DE EJEMPLO",
+  "Calle de Ejemplo 1, 28001 Madrid",
+]
+
+[delivery]
+place = "Madrid"
+date = "1 de enero de 2026"

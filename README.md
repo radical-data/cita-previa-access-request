@@ -1,21 +1,38 @@
 # Cita Previa Access Request
 
+Generate the annex PDF for a data access request relating to the "Cita previa" processing activity.
 
+## Current scope
 
-## Quickstart
+At the moment, the project supports:
+
+- loading request data from TOML
+- rendering the annex PDF via Typst
+- exposing the same request model for future CLI and API use
+
+## Input format
+
+The input format is TOML.
+
+See:
+
+- `examples/request.example.toml`
+
+## CLI
+
+Render an annex PDF:
 
 ```bash
-uv sync --dev
-git add uv.lock
-git commit -m "Add uv lockfile"
-uv run pre-commit install
-uv run pre-commit run -a
-uv run pytest
+uv run cita-previa-access-request render-annex examples/request.example.toml
 ```
 
-CI uses `uv sync --locked`; it will fail until `uv.lock` is committed.
+```bash
+uv run cita-previa-access-request render-annex examples/request.example.toml -o /tmp/annex.pdf
+```
 
-## Common commands
+## Developing
+
+### Common commands
 
 ```bash
 uv run ruff check --fix .
@@ -24,27 +41,8 @@ uv run pyright
 uv run pytest
 ```
 
-## Updating dependencies
-
-- Update lockfile (respecting constraints in pyproject.toml):
+Run the API locally:
 
 ```bash
-uv lock --upgrade
-uv sync --dev
+uv run uvicorn cita_previa_access_request.api:app --reload
 ```
-
-The uv-lock pre-commit hook also updates uv.lock when pyproject.toml changes.
-
----
-
-## How you use it
-
-From anywhere:
-
-```bash
-copier copy path/to/copier-uv-template my-new-repo
-cd my-new-repo
-uv sync --dev
-uv run pytest
-```
-
