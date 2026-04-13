@@ -72,3 +72,12 @@ Run the API locally:
 ```bash
 uv run uvicorn cita_previa_access_request.api:app --reload
 ```
+
+## Controller details reference
+
+The default controller details used by this project are based on the Ministry’s published _Inventario de Actividades de Tratamiento del Ministerio del Interior_, specifically the entry for the Dirección General de la Policía processing activity «Cita previa» and its responsible unit _División de Documentación (DIR3 E04948201)_.
+
+For future reference:
+
+- [Tutela de los derechos](https://interior.gob.es/opencms/es/servicios-al-ciudadano/participacion-ciudadana/proteccion-de-datos-personales/tutela-de-los-derechos/index.html)
+- [Inventario de Actividades de Tratamiento del Ministerio del Interior (PDF)](https://interior.gob.es/opencms/pdf/servicios-al-ciudadano/participacion-ciudadana/proteccion-de-datos-de-caracter-personal/tutela-de-los-derechos/Inventario_de_Actividades_de_Tratamiento_del_Ministerio_del_Interior.pdf)
