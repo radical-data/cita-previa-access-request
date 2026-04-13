@@ -22,7 +22,7 @@ DEFAULT_DOCUMENT_TITLE: Final[str] = (
     "ANEXO A LA SOLICITUD DE EJERCICIO DEL DERECHO DE ACCESO (ART. 15 RGPD)"
 )
 DEFAULT_DOCUMENT_SUBTITLE: Final[str] = (
-    "Tratamiento “Cita previa” de la Dirección General de la Policía"
+    "Tratamiento «Cita previa» de la Dirección General de la Policía"
 )
 DEFAULT_DOCUMENT_PDF_TITLE: Final[str] = (
     "Anexo a la solicitud de ejercicio del derecho de acceso (art. 15 RGPD)"

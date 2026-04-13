@@ -54,7 +54,7 @@
 
   + *Confirmación* de si se están tratando o se han tratado mis datos personales
     en relación con dicho tratamiento.
-  + *Copia de todos mis datos personales* que sean objeto de tratamiento en dicho
+  + *Copia de todos mis datos personales* tratados en el marco de dicho
     tratamiento.
   + Los *fines del tratamiento*.
   + Las *categorías de datos personales* tratadas.
@@ -67,8 +67,8 @@
   + Cuando mis datos personales no se hayan obtenido directamente de mí, toda la
     información disponible sobre su *origen o procedencia*.
   + La existencia de *decisiones automatizadas*, incluida la elaboración de
-    perfiles, y en particular cualquier sistema de validación, control, detección
-    de fraude, prevención de abuso, medidas anti-bot o mecanismos equivalentes
+    perfiles, y, en su caso, de sistemas de validación, control, detección de
+    fraude, prevención de abuso, medidas anti-bot o mecanismos equivalentes
     aplicados a mis datos, así como información significativa sobre la lógica
     aplicada, su importancia y las consecuencias previstas.
   + En su caso, información sobre las *garantías adecuadas* aplicables si hubiera
@@ -81,10 +81,11 @@
   específicamente que se me facilite copia o acceso a todos los *datos
   personales, metadatos, históricos y registros* asociados a la cita con
   justificante *#meta.appointment-code*, así como a cualesquiera otros registros
-  del tratamiento *#meta.treatment-name* vinculados a mis identificadores
-  personales, solicitudes de cita o citas en el sistema de cita previa de
-  extranjería, incluyendo, en la medida en que constituyan datos personales
-  relativos a mi persona y obren en poder del responsable:
+  del tratamiento *#meta.treatment-name* vinculados total o parcialmente a mis
+  identificadores personales, datos de contacto, solicitudes de cita o citas en
+  el sistema de cita previa de extranjería, incluyendo, en la medida en que
+  constituyan datos personales relativos a mi persona y obren en poder del
+  responsable:
 
   - referencias o identificadores de cita;
   - procedimiento, oficina, provincia o unidad vinculada a cada registro;

@@ -1,6 +1,6 @@
 # Cita Previa Access Request
 
-Generate the annex PDF for a data access request relating to the "Cita previa" processing activity.
+Support filing a data access request relating to the tratamiento «Cita previa».
 
 ## Current scope
 

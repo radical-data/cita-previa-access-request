@@ -10,10 +10,7 @@ def build_reg_organismo(_: RequestData) -> str:
 
 
 def build_reg_asunto(request: RequestData) -> str:
-    return (
-        "Ejercicio del derecho de acceso (art. 15 RGPD) respecto del tratamiento "
-        f"“{request.treatment_name}” de {request.controller.name}"
-    )
+    return f"Acceso RGPD al tratamiento «{request.treatment_name}» de la Dirección General de la Policía"
 
 
 def build_reg_expone(request: RequestData) -> str:
@@ -21,7 +18,7 @@ def build_reg_expone(request: RequestData) -> str:
         (
             "Se adjunta solicitud de ejercicio del derecho de acceso conforme al "
             "artículo 15 del Reglamento (UE) 2016/679, dirigida específicamente "
-            f"al tratamiento “{request.treatment_name}” de {request.controller.name}, "
+            f"al tratamiento «{request.treatment_name}» de {request.controller.name}, "
             "cuyo responsable figura en el Inventario de Actividades de Tratamiento "
             f"del Ministerio del Interior como {request.controller.office}."
         )

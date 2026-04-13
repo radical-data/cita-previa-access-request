@@ -16,8 +16,7 @@ def test_build_reg_snippets_text_contains_expected_sections() -> None:
 
     assert "[Asunto]" in text
     assert (
-        "Ejercicio del derecho de acceso (art. 15 RGPD) respecto del tratamiento "
-        "“Cita previa” de Dirección General de la Policía"
+        "Acceso RGPD al tratamiento «Cita previa» de la Dirección General de la Policía"
     ) in text
 
     assert "[Expone]" in text
