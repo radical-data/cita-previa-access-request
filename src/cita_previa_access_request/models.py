@@ -282,6 +282,10 @@ class RequestData(BaseModel):
             self.identifiers_used.emails.insert(0, email)
         return self
 
+    @property
+    def treatment_name(self) -> str:
+        return DEFAULT_TREATMENT_NAME
+
     def to_typst_user_data(self) -> dict[str, str | list[str]]:
         return {
             "title": DEFAULT_DOCUMENT_TITLE,

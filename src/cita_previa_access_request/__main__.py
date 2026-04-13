@@ -5,6 +5,7 @@ from pathlib import Path
 
 from cita_previa_access_request.fill_access_form import fill_access_form_pdf
 from cita_previa_access_request.load import load_request_data_file
+from cita_previa_access_request.reg_snippets import build_reg_snippets_text
 from cita_previa_access_request.render_annex import render_annex_pdf
 
 
@@ -53,6 +54,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to the blank official form PDF. Optional if a packaged asset exists.",
     )
 
+    snippets_parser = subparsers.add_parser(
+        "print-reg-snippets",
+        help="Print copy-paste text snippets for the REG portal from a TOML input file.",
+    )
+    snippets_parser.add_argument(
+        "input_file",
+        type=Path,
+        help="Path to a TOML file containing the request data.",
+    )
+
     return parser
 
 
@@ -84,6 +95,11 @@ def main() -> None:
             template_path=args.template,
         )
         print(output_path)
+        return
+
+    if args.command == "print-reg-snippets":
+        request = load_request_data_file(args.input_file)
+        print(build_reg_snippets_text(request))
         return
 
     parser.error(f"Unknown command: {args.command}")
