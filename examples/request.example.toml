@@ -3,6 +3,12 @@ full_name = "Example Person"
 primary_id_kind = "pasaporte"
 primary_id_number = "AB1234567"
 email = "sample.person@proton.me"
+address_street = "Calle Falsa"
+address_number = "123"
+locality = "Madrid"
+province = "Madrid"
+postal_code = "28013"
+autonomous_community = "Comunidad de Madrid"
 
 [identifiers_used]
 ids = ["pasaporte AB1234567", "NIE X0000000-X"]
@@ -28,4 +34,5 @@ related_offices = [
 
 [delivery]
 place = "Madrid"
-date = "1 de enero de 2026"
+# Optional. If omitted, the current local date is used.
+date = 2026-01-01

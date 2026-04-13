@@ -14,6 +14,12 @@ def _request_payload() -> dict[str, object]:
             "primary_id_kind": "pasaporte",
             "primary_id_number": "AB1234567",
             "email": "sample.person@proton.me",
+            "address_street": "Calle Falsa",
+            "address_number": "123",
+            "locality": "Madrid",
+            "province": "Madrid",
+            "postal_code": "28013",
+            "autonomous_community": "Comunidad de Madrid",
         },
         "identifiers_used": {
             "ids": ["pasaporte AB1234567", "NIE X0000000-X"],
@@ -39,7 +45,7 @@ def _request_payload() -> dict[str, object]:
         },
         "delivery": {
             "place": "Madrid",
-            "date": "1 de enero de 2026",
+            "date": "2026-01-01",
         },
     }
 

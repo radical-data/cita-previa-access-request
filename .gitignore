@@ -12,4 +12,4 @@ uv.lock.bak
 
 repomix-output.xml
 *.pdf
-!assets/*.pdf
+!src/cita_previa_access_request/assets/*.pdf

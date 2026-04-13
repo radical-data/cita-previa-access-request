@@ -8,6 +8,7 @@ At the moment, the project supports:
 
 - loading request data from TOML
 - rendering the annex PDF via Typst
+- filling the official AEPD access form PDF
 - exposing the same request model for future CLI and API use
 
 ## Input format
@@ -26,8 +27,10 @@ Render an annex PDF:
 uv run cita-previa-access-request render-annex examples/request.example.toml
 ```
 
-```bash
-uv run cita-previa-access-request render-annex examples/request.example.toml -o /tmp/annex.pdf
+Fill the official AEPD form:
+
+```text
+src/cita_previa_access_request/assets/formulario-derecho-de-acceso.pdf
 ```
 
 ## Developing

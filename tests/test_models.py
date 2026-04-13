@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 from pydantic import ValidationError
 
@@ -13,6 +15,12 @@ def _base_payload() -> dict[str, object]:
             "primary_id_kind": " pasaporte ",
             "primary_id_number": " AB1234567 ",
             "email": " sample.person@proton.me ",
+            "address_street": " Calle Falsa ",
+            "address_number": " 123 ",
+            "locality": " Madrid ",
+            "province": " Madrid ",
+            "postal_code": " 28013 ",
+            "autonomous_community": " Comunidad de Madrid ",
         },
         "identifiers_used": {
             "ids": [" pasaporte AB1234567 ", " NIE X0000000-X "],
@@ -31,7 +39,7 @@ def _base_payload() -> dict[str, object]:
         },
         "delivery": {
             "place": " Madrid ",
-            "date": " 1 de enero de 2026 ",
+            "date": date(2026, 1, 1),
         },
     }
 
@@ -49,7 +57,32 @@ def test_primary_email_is_inserted_and_strings_are_trimmed() -> None:
     assert request.identifiers_used.ids == ["pasaporte AB1234567", "NIE X0000000-X"]
     assert request.identifiers_used.phones == ["+34000000000"]
     assert request.appointment.office == "CNP COMISARÍA LOCAL DE EJEMPLO"
+    assert request.applicant.address_street == "Calle Falsa"
+    assert request.applicant.address_number == "123"
+    assert request.applicant.locality == "Madrid"
+    assert request.applicant.province == "Madrid"
+    assert request.applicant.postal_code == "28013"
+    assert request.applicant.autonomous_community == "Comunidad de Madrid"
     assert request.delivery.place == "Madrid"
+    assert request.delivery.date == date(2026, 1, 1)
+    assert request.delivery.date_text == "1 de enero de 2026"
+
+
+def test_delivery_date_defaults_to_current_local_date(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "cita_previa_access_request.models.current_local_date",
+        lambda: date(2026, 4, 13),
+    )
+
+    payload = _base_payload()
+    delivery = payload["delivery"]
+    assert isinstance(delivery, dict)
+    delivery.pop("date")
+
+    request = RequestData.model_validate(payload)
+
+    assert request.delivery.date == date(2026, 4, 13)
+    assert request.delivery.date_text == "13 de abril de 2026"
 
 
 @pytest.mark.parametrize(

@@ -18,6 +18,12 @@ def test_build_typst_data_file_contains_expected_fields() -> None:
     content = _build_typst_data_file(request)
 
     assert "#let user = (" in content
+    assert (
+        'title: "ANEXO A LA SOLICITUD DE EJERCICIO DEL DERECHO DE ACCESO (ART. 15 RGPD)"'
+        in content
+    )
+    assert 'controller-name: "Dirección General de la Policía"' in content
+    assert 'treatment-name: "Cita previa"' in content
     assert 'full-name: "Example Person"' in content
     assert 'primary-id-kind: "pasaporte"' in content
     assert 'appointment-code: "ABC1234Z"' in content

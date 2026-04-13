@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from datetime import date as Date, datetime
 import re
 from typing import Final
 from typing import Self
+from zoneinfo import ZoneInfo
 
 from pydantic import (
     BaseModel,
@@ -15,6 +17,44 @@ from pydantic import (
 
 DATE_RE: Final[re.Pattern[str]] = re.compile(r"^\d{2}/\d{2}/\d{4}$")
 TIME_RE: Final[re.Pattern[str]] = re.compile(r"^\d{2}:\d{2}$")
+DEFAULT_CONTROLLER_NAME: Final[str] = "Dirección General de la Policía"
+DEFAULT_DOCUMENT_TITLE: Final[str] = (
+    "ANEXO A LA SOLICITUD DE EJERCICIO DEL DERECHO DE ACCESO (ART. 15 RGPD)"
+)
+DEFAULT_DOCUMENT_SUBTITLE: Final[str] = (
+    "Tratamiento “Cita previa” de la Dirección General de la Policía"
+)
+DEFAULT_DOCUMENT_PDF_TITLE: Final[str] = (
+    "Anexo a la solicitud de ejercicio del derecho de acceso (art. 15 RGPD)"
+)
+DEFAULT_CONTROLLER_OFFICE: Final[str] = "División de Documentación (DIR3 E04948201)"
+DEFAULT_CONTROLLER_STREET: Final[str] = "c/ Julián González Segador"
+DEFAULT_CONTROLLER_NUMBER: Final[str] = "s/n"
+DEFAULT_CONTROLLER_POSTAL_CODE: Final[str] = "28043"
+DEFAULT_CONTROLLER_LOCALITY: Final[str] = "Madrid"
+DEFAULT_CONTROLLER_PROVINCE: Final[str] = "Madrid"
+DEFAULT_CONTROLLER_AUTONOMOUS_COMMUNITY: Final[str] = "Comunidad de Madrid"
+DEFAULT_TREATMENT_NAME: Final[str] = "Cita previa"
+DEFAULT_RELATED_PROCEDURES: Final[tuple[str, ...]] = (
+    "cita previa de extranjería",
+    "asignación de NIE",
+)
+
+EUROPE_LONDON: Final[ZoneInfo] = ZoneInfo("Europe/London")
+SPANISH_MONTH_NAMES: Final[dict[int, str]] = {
+    1: "enero",
+    2: "febrero",
+    3: "marzo",
+    4: "abril",
+    5: "mayo",
+    6: "junio",
+    7: "julio",
+    8: "agosto",
+    9: "septiembre",
+    10: "octubre",
+    11: "noviembre",
+    12: "diciembre",
+}
 
 
 def _strip_or_none(value: str | None) -> str | None:
@@ -33,6 +73,16 @@ def _strip_list(values: list[str]) -> list[str]:
     return cleaned
 
 
+def _strip_string(value: object) -> object:
+    if isinstance(value, str):
+        return value.strip()
+    return value
+
+
+def current_local_date() -> Date:
+    return datetime.now(EUROPE_LONDON).date()
+
+
 class Applicant(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -40,15 +90,31 @@ class Applicant(BaseModel):
     primary_id_kind: str = Field(min_length=1)
     primary_id_number: str = Field(min_length=1)
     email: EmailStr
+    address_street: str = Field(min_length=1)
+    address_number: str = ""
+    locality: str = Field(min_length=1)
+    province: str = Field(min_length=1)
+    postal_code: str = Field(min_length=1)
+    autonomous_community: str = Field(min_length=1)
 
-    @field_validator(
-        "full_name", "primary_id_kind", "primary_id_number", "email", mode="before"
-    )
+    @field_validator("full_name", "primary_id_kind", "primary_id_number", mode="before")
     @classmethod
     def _strip_required_strings(cls, value: object) -> object:
-        if isinstance(value, str):
-            return value.strip()
-        return value
+        return _strip_string(value)
+
+    @field_validator(
+        "email",
+        "address_street",
+        "address_number",
+        "locality",
+        "province",
+        "postal_code",
+        "autonomous_community",
+        mode="before",
+    )
+    @classmethod
+    def _strip_other_strings(cls, value: object) -> object:
+        return _strip_string(value)
 
 
 class IdentifiersUsed(BaseModel):
@@ -71,6 +137,45 @@ class IdentifiersUsed(BaseModel):
                 value.strip() if isinstance(value, str) else value for value in values
             ]
         return values
+
+
+class Controller(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = DEFAULT_CONTROLLER_NAME
+    office: str = DEFAULT_CONTROLLER_OFFICE
+    street: str = DEFAULT_CONTROLLER_STREET
+    number: str = DEFAULT_CONTROLLER_NUMBER
+    postal_code: str = DEFAULT_CONTROLLER_POSTAL_CODE
+    locality: str = DEFAULT_CONTROLLER_LOCALITY
+    province: str = DEFAULT_CONTROLLER_PROVINCE
+    autonomous_community: str = DEFAULT_CONTROLLER_AUTONOMOUS_COMMUNITY
+
+    @field_validator(
+        "name",
+        "office",
+        "street",
+        "number",
+        "postal_code",
+        "locality",
+        "province",
+        "autonomous_community",
+        mode="before",
+    )
+    @classmethod
+    def _strip_strings(cls, value: object) -> object:
+        return _strip_string(value)
+
+    def postal_address_text(self) -> str:
+        first_line_parts = [self.street]
+        if self.number:
+            first_line_parts.append(self.number)
+        first_line = " ".join(part for part in first_line_parts if part)
+        second_line_parts = [self.postal_code, self.locality]
+        second_line = " ".join(part for part in second_line_parts if part)
+        if first_line and second_line:
+            return f"{first_line}, {second_line}"
+        return first_line or second_line
 
 
 class Appointment(BaseModel):
@@ -123,19 +228,48 @@ class Delivery(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     place: str = Field(min_length=1)
-    date: str = Field(min_length=1)
+    date: Date | None = None
 
-    @field_validator("place", "date", mode="before")
+    @field_validator("place", mode="before")
     @classmethod
     def _strip_required_strings(cls, value: object) -> object:
-        if isinstance(value, str):
-            return value.strip()
-        return value
+        return _strip_string(value)
+
+    @model_validator(mode="after")
+    def ensure_date(self) -> Self:
+        if self.date is None:
+            self.date = current_local_date()
+        return self
+
+    @property
+    def day_text(self) -> str:
+        assert self.date is not None
+        return str(self.date.day)
+
+    @property
+    def month_text(self) -> str:
+        assert self.date is not None
+        return SPANISH_MONTH_NAMES[self.date.month]
+
+    @property
+    def year_text(self) -> str:
+        assert self.date is not None
+        return str(self.date.year)
+
+    @property
+    def year_text_two_digits(self) -> str:
+        assert self.date is not None
+        return f"{self.date.year % 100:02d}"
+
+    @property
+    def date_text(self) -> str:
+        return f"{self.day_text} de {self.month_text} de {self.year_text}"
 
 
 class RequestData(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    controller: Controller = Field(default_factory=Controller)
     applicant: Applicant
     identifiers_used: IdentifiersUsed = Field(default_factory=IdentifiersUsed)
     appointment: Appointment
@@ -150,9 +284,17 @@ class RequestData(BaseModel):
 
     def to_typst_user_data(self) -> dict[str, str | list[str]]:
         return {
+            "title": DEFAULT_DOCUMENT_TITLE,
+            "subtitle": DEFAULT_DOCUMENT_SUBTITLE,
+            "pdf-title": DEFAULT_DOCUMENT_PDF_TITLE,
             "full-name": self.applicant.full_name,
             "primary-id-kind": self.applicant.primary_id_kind,
             "primary-id-number": self.applicant.primary_id_number,
+            "controller-name": self.controller.name,
+            "controller-office": self.controller.office,
+            "controller-address": self.controller.postal_address_text(),
+            "treatment-name": DEFAULT_TREATMENT_NAME,
+            "related-procedures": list(DEFAULT_RELATED_PROCEDURES),
             "email": str(self.applicant.email),
             "emails-used": [str(email) for email in self.identifiers_used.emails],
             "phones-used": self.identifiers_used.phones,
@@ -166,5 +308,5 @@ class RequestData(BaseModel):
             "appointment-refs": self.appointment.refs,
             "related-offices": self.appointment.related_offices,
             "place": self.delivery.place,
-            "date": self.delivery.date,
+            "date": self.delivery.date_text,
         }
