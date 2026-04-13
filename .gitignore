@@ -13,3 +13,6 @@ uv.lock.bak
 repomix-output.xml
 *.pdf
 !src/cita_previa_access_request/assets/*.pdf
+
+requests/*.toml
+reg-snippets.txt

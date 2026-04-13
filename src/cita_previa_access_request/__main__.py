@@ -64,6 +64,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to a TOML file containing the request data.",
     )
 
+    build_all_parser = subparsers.add_parser(
+        "build-all",
+        help="Generate the annex PDF, filled access form PDF, and REG snippets text file.",
+    )
+    build_all_parser.add_argument(
+        "input_file",
+        type=Path,
+        help="Path to a TOML file containing the request data.",
+    )
+    build_all_parser.add_argument(
+        "-o",
+        "--output-dir",
+        type=Path,
+        help="Directory for generated outputs. Defaults to a directory next to the input file.",
+    )
+    build_all_parser.add_argument(
+        "--template",
+        type=Path,
+        help="Path to the blank official form PDF. Optional if a packaged asset exists.",
+    )
+
     return parser
 
 
@@ -95,6 +116,36 @@ def main() -> None:
             template_path=args.template,
         )
         print(output_path)
+        return
+
+    if args.command == "build-all":
+        request = load_request_data_file(args.input_file)
+
+        output_dir_arg = args.output_dir
+        if output_dir_arg is None:
+            output_dir_arg = args.input_file.with_suffix("")
+
+        output_dir = output_dir_arg.resolve()
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        annex_path = output_dir / "annex.pdf"
+        access_form_path = output_dir / "access-form.pdf"
+        reg_snippets_path = output_dir / "reg-snippets.txt"
+
+        render_annex_pdf(request=request, output_path=annex_path)
+        fill_access_form_pdf(
+            request=request,
+            output_path=access_form_path,
+            template_path=args.template,
+        )
+        reg_snippets_path.write_text(
+            build_reg_snippets_text(request) + "\n",
+            encoding="utf-8",
+        )
+
+        print(f"annex_pdf={annex_path}")
+        print(f"access_form_pdf={access_form_path}")
+        print(f"reg_snippets={reg_snippets_path}")
         return
 
     if args.command == "print-reg-snippets":
