@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+from typing import Final
 from typing import Self
 
 from pydantic import (
@@ -10,6 +12,9 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+
+DATE_RE: Final[re.Pattern[str]] = re.compile(r"^\d{2}/\d{2}/\d{4}$")
+TIME_RE: Final[re.Pattern[str]] = re.compile(r"^\d{2}:\d{2}$")
 
 
 def _strip_or_none(value: str | None) -> str | None:
@@ -36,7 +41,9 @@ class Applicant(BaseModel):
     primary_id_number: str = Field(min_length=1)
     email: EmailStr
 
-    @field_validator("full_name", "primary_id_kind", "primary_id_number", mode="before")
+    @field_validator(
+        "full_name", "primary_id_kind", "primary_id_number", "email", mode="before"
+    )
     @classmethod
     def _strip_required_strings(cls, value: object) -> object:
         if isinstance(value, str):
@@ -55,6 +62,15 @@ class IdentifiersUsed(BaseModel):
     @classmethod
     def _strip_string_lists(cls, values: list[str]) -> list[str]:
         return _strip_list(values)
+
+    @field_validator("emails", mode="before")
+    @classmethod
+    def _strip_email_list(cls, values: object) -> object:
+        if isinstance(values, list):
+            return [
+                value.strip() if isinstance(value, str) else value for value in values
+            ]
+        return values
 
 
 class Appointment(BaseModel):
@@ -87,6 +103,20 @@ class Appointment(BaseModel):
     @classmethod
     def _strip_string_lists(cls, values: list[str]) -> list[str]:
         return _strip_list(values)
+
+    @field_validator("date")
+    @classmethod
+    def _validate_date_format(cls, value: str) -> str:
+        if not DATE_RE.match(value):
+            raise ValueError("date must be in DD/MM/YYYY format")
+        return value
+
+    @field_validator("time")
+    @classmethod
+    def _validate_time_format(cls, value: str) -> str:
+        if not TIME_RE.match(value):
+            raise ValueError("time must be in HH:MM format")
+        return value
 
 
 class Delivery(BaseModel):

@@ -24,6 +24,7 @@ dev = [
     "pre-commit",
     "pytest",
     "pyright[nodejs]",
+    "httpx>=0.28.0",
     "ruff",
     "uvicorn>=0.44.0",
 ]
